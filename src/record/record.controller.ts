@@ -5,15 +5,18 @@ import {
   Get,
   Param,
   ParseIntPipe,
-  Patch,
   Post,
+  Put,
+  UseGuards,
 } from '@nestjs/common';
 
 import { RecordService } from './record.service';
 import { CreateRecordDto } from './dto/create-record.dto';
 import { UpdateRecordDto } from './dto/update-record.dto';
+import { ApiKeyGuard } from '../api-key/api-key.guard';
 
 @Controller('records')
+@UseGuards(ApiKeyGuard)
 export class RecordController {
   constructor(private readonly recordService: RecordService) {}
 
@@ -37,7 +40,7 @@ export class RecordController {
     return this.recordService.findOne(id);
   }
 
-  @Patch(':id')
+  @Put(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateRecordDto: UpdateRecordDto,
