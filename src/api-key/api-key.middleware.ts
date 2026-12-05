@@ -1,19 +1,24 @@
-import { Injectable, NestMiddleware, ForbiddenException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { Request, Response, NextFunction } from 'express';
+// Было в 21 домашке:
 
-@Injectable()
-export class ApiKeyMiddleware implements NestMiddleware {
-  constructor(private readonly configService: ConfigService) {}
+// import { Injectable, NestMiddleware, ForbiddenException } from '@nestjs/common';
+// import { ConfigService } from '@nestjs/config';
+// import { Request, Response, NextFunction } from 'express';
 
-  use(req: Request, res: Response, next: NextFunction) {
-    const apiKey = req.headers['api_key'];
-    const expectedKey = this.configService.get<string>('API_KEY');
+// @Injectable()
+// export class ApiKeyMiddleware implements NestMiddleware {
+//   constructor(private readonly configService: ConfigService) {}
 
-    if (!expectedKey || apiKey !== expectedKey) {
-      throw new ForbiddenException('Invalid API key');
-    }
+//   use(req: Request, res: Response, next: NextFunction) {
+//     const apiKey = req.headers['api_key'];
+//     const expectedKey = this.configService.get<string>('API_KEY');
 
-    next();
-  }
-}
+//     if (!expectedKey || apiKey !== expectedKey) {
+//       throw new ForbiddenException('Invalid API key');
+//     }
+
+//     next();
+//   }
+// }
+
+// -----------------------------
+// В 22 домашке:
