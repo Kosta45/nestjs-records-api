@@ -1,39 +1,26 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { HashService } from '../common/hash.service';
+
+import { RecordRepository } from './record-repository/record-repository.service';
 import { CreateRecordDto } from './dto/create-record.dto';
 import { UpdateRecordDto } from './dto/update-record.dto';
 
-export interface Record {
-  id: number;
-  name: string;
-  content: string;
-}
-
 @Injectable()
 export class RecordService {
-  private records: Record[] = [];
-  private nextId = 1;
+  constructor(private readonly recordRepository: RecordRepository) {}
 
-  constructor(private readonly hashService: HashService) {}
-
-  create(createRecordDto: CreateRecordDto): Record {
-    const record: Record = {
-      id: this.nextId++,
+  async create(createRecordDto: CreateRecordDto) {
+    return this.recordRepository.create({
       name: createRecordDto.name,
-      content: this.hashService.EncodeString(createRecordDto.content),
-    };
-
-    this.records.push(record);
-
-    return record;
+      content: Buffer.from(createRecordDto.content).toString('base64'),
+    });
   }
 
-  findAll(): Record[] {
-    return this.records;
+  findAll() {
+    return this.recordRepository.findAll();
   }
 
-  findOne(id: number): Record {
-    const record = this.records.find((item) => item.id === id);
+  async findOne(id: number) {
+    const record = await this.recordRepository.findOne(id);
 
     if (!record) {
       throw new NotFoundException(`Record with ID ${id} not found`);
@@ -42,31 +29,32 @@ export class RecordService {
     return record;
   }
 
-  findOneDecoded(id: number): Record {
-    const record = this.findOne(id);
+  async findOneDecoded(id: number) {
+    const record = await this.findOne(id);
 
     return {
       ...record,
-      content: this.hashService.DecodeString(record.content),
+      content: Buffer.from(record.content, 'base64').toString('utf8'),
     };
   }
 
-  update(id: number, updateRecordDto: UpdateRecordDto): Record {
-    const record = this.findOne(id);
+  async update(id: number, updateRecordDto: UpdateRecordDto) {
+    await this.findOne(id);
 
-    if (updateRecordDto.name !== undefined) {
-      record.name = updateRecordDto.name;
+    const updatedRecord = await this.recordRepository.update(id, {
+      name: updateRecordDto.name,
+      content: Buffer.from(updateRecordDto.content).toString('base64'),
+    });
+
+    if (!updatedRecord) {
+      throw new NotFoundException(`Record with ID ${id} not found`);
     }
 
-    if (updateRecordDto.content !== undefined) {
-      record.content = this.hashService.EncodeString(updateRecordDto.content);
-    }
-
-    return record;
+    return updatedRecord;
   }
 
-  remove(id: number): void {
-    this.findOne(id);
-    this.records = this.records.filter((item) => item.id !== id);
+  async remove(id: number) {
+    await this.findOne(id);
+    await this.recordRepository.remove(id);
   }
 }
